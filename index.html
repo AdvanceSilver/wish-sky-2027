@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wish Sky 2027</title>
+<meta name="claude:search" content="A New Year 2027 night sky with automatic fireworks, wishes written in lights and a city skyline. Write your own message and emojis, and the emojis explode like firecrackers.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:#120c33;color:#fff6e0;font:16px/1.4 Fredoka,system-ui,sans-serif;text-align:center}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;box-sizing:border-box;padding:1rem;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+h1{margin:0;font-size:2rem}
+header p{margin:.2rem}
+#time{display:flex;gap:.5rem;justify-content:center;margin-top:.8rem}
+#time div{width:4.2rem;padding:.7rem 0 .5rem;border-radius:1.4rem;background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.05) 45%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 1px rgba(255,255,255,.7),inset 0 -6px 14px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%);font-size:.8rem}
+#time b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums}
+.box{pointer-events:auto;width:100%;max-width:26rem;margin:0 auto}
+textarea{font:inherit;width:100%;box-sizing:border-box;margin-top:.4rem;padding:.7rem 1rem;border-radius:1rem;border:2px solid #ffc94d;background:#1f164d;color:inherit;text-align:center}
+button{font:600 1rem Fredoka,system-ui,sans-serif;margin-top:.4rem;border:0;border-radius:2rem;padding:.7rem 1.3rem;background:#ffc94d;color:#120c33;cursor:pointer}
+#gift{position:fixed;inset:0;margin:0;width:100%;border:0;border-radius:0;background:#120c33;color:#fff6e0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;z-index:2}
+#gift[hidden]{display:none}
+#gift i{position:relative;width:9rem;height:7rem;background:linear-gradient(90deg,#e5446d 42%,#ffc94d 42% 58%,#e5446d 58%);border-radius:.5rem;animation:wiggle 1.6s ease-in-out infinite}
+#gift i::before{content:"";position:absolute;left:-.6rem;right:-.6rem;top:-1.6rem;height:1.8rem;background:linear-gradient(90deg,#ff6b8f 43%,#ffd97a 43% 57%,#ff6b8f 57%);border-radius:.4rem}
+#gift i::after{content:"";position:absolute;left:2.9rem;top:-3.1rem;width:1.6rem;height:1rem;border:.45rem solid #ffc94d;border-radius:50%;box-shadow:2.2rem 0 0 -.45rem #ffc94d,2.2rem 0 0 0 #ffc94d}
+@keyframes wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-6deg)}85%{transform:rotate(6deg)}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Fireworks with wishes"></canvas>
+<main>
+<header><h1>Wish Sky 2027</h1><div id="time"></div></header>
+
+
+</main>
+<button id="gift"><i></i><span>Tap to open your gift</span></button>
+<script>
+// YOUR MESSAGES: one per line, inside quotes, with a comma after each
+// Shown only from midnight
+const SECRET="This year, I choose you again";
+// Your recording: upload it to GitHub next to index.html with this exact name
+const VOICE="voice.m4a";
+const MESSAGES=[
+"You are my favorite person in this world",
+"Your smile makes my day",
+"I am lucky to have you",
+"Home feels like you",
+"You and me in 2027",
+"Happy New Year, my love",
+];
+const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
+let W,H,parts=[],sparks=[],rockets=[],shape=0,turn=0,mine=null,emo=[];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight}
+size();onresize=size;
+const stars=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*1.5+.5]);
+const auto=['Happy New Year!','Wishing you joy','Good health to you','Big dreams come true','Love and laughter'];
+const split=s=>(window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter().segment(s),g=>g.segment):Array.from(s)).filter(g=>g.trim());
+const pick=()=>['#ffc94d','#ff7aa8','#6fe3c1','#8fb4ff'][Math.random()*4|0];
+function words(text){
+const o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');
+g.font='600 46px Fredoka,system-ui,sans-serif';g.textAlign='center';
+const lines=[''];for(const w of text.split(' ')){const n=(lines.at(-1)+' '+w).trim();if(g.measureText(n).width>W-30&&lines.at(-1))lines.push(w);else lines[lines.length-1]=n}
+const top=$('time').getBoundingClientRect().bottom+80;
+lines.forEach((l,i)=>g.fillText(l,W/2,top+i*52,W-30));
+const d=g.getImageData(0,0,W,H).data,col=pick();parts=[];
+for(let y=0;y<H;y+=4)for(let px=0;px<W;px+=4)if(d[(y*W+px)*4+3]>128)parts.push({x:W/2,y:top,tx:px,ty:y,col,age:0})}
+let audio,noise;
+function unlock(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();if(!noise){const n=audio.sampleRate*.7;noise=audio.createBuffer(1,n,audio.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}}catch(e){}}
+function sound(){if(!audio||audio.state!=='running'||document.hidden)return;const s=audio.createBufferSource(),f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=600+Math.random()*1400;s.buffer=noise;s.connect(f).connect(audio.destination);s.start()}
+addEventListener('pointerdown',unlock);addEventListener('keydown',unlock);addEventListener('click',unlock);
+function boom(px,py){sound();const col=pick(),kind=shape++%3;
+for(let i=0;i<70;i++){const k=i/70*Math.PI*2;let vx,vy;
+if(kind===1){vx=Math.pow(Math.sin(k),3)*5;vy=-(13*Math.cos(k)-5*Math.cos(2*k)-2*Math.cos(3*k)-Math.cos(4*k))*.31}
+else if(kind===2){
+if(i<40){const a=i/40*Math.PI*2;vx=Math.cos(a)*4.5;vy=Math.sin(a)*4.5}
+else if(i<60){const a=i%10/10*Math.PI*2;vx=(i<50?-1.6:1.6)+Math.cos(a)*.35;vy=-1.4+Math.sin(a)*.35}
+else{const a=Math.PI*(.18+(i-60)/9*.64);vx=Math.cos(a)*2.8;vy=Math.sin(a)*2.8}}
+else{const v=Math.random()*5+1,a=Math.random()*7;vx=Math.cos(a)*v;vy=Math.sin(a)*v}
+sparks.push({x:px,y:py,vx,vy,a:1,col})}
+if(emo.length)for(let i=0;i<12;i++){const a=i/12*Math.PI*2;sparks.push({x:px,y:py,vx:Math.cos(a)*4,vy:Math.sin(a)*4,a:1,e:emo[i%emo.length]})}}
+const launch=()=>{if(!document.hidden)rockets.push({x:W*(.15+Math.random()*.7),y:H,ty:H*(.14+Math.random()*.35)})};
+c.onclick=ev=>boom(ev.clientX,ev.clientY);
+const pic=/\p{Extended_Pictographic}|\p{Regional_Indicator}/u,strip=/[\p{Extended_Pictographic}\p{Regional_Indicator}\p{Emoji_Modifier}\u200d\ufe0f]/gu;
+let msgs=MESSAGES,timer;
+function say(){const m=msgs[turn++%msgs.length];parts=[];rockets.push({x:W/2,y:H,ty:$('time').getBoundingClientRect().bottom+80,msg:m})}
+function play(){clearInterval(timer);turn=0;say();timer=setInterval(()=>{if(!document.hidden)say()},7000)}
+tick();
+$('gift').onclick=()=>{unlock();$('gift').hidden=true;
+const voice=new Audio(VOICE),speak=()=>{voice.muted=false;voice.currentTime=0;voice.play().catch(()=>{})};
+let past=false;
+const midnight=()=>{if(past||Date.now()<new Date(2027,0,1))return false;past=true;msgs=[SECRET,...MESSAGES];turn=0;return true};
+if(midnight())speak();else{voice.muted=true;voice.play().then(()=>{if(voice.muted)voice.pause()}).catch(()=>{})}
+setInterval(()=>{if(midnight()){speak();for(let i=0;i<30;i++)setTimeout(()=>boom(W*(.1+Math.random()*.8),H*(.15+Math.random()*.55)),i*200);play()}},1000);
+for(let i=0;i<10;i++)setTimeout(()=>boom(W*(.1+Math.random()*.8),H*(.15+Math.random()*.55)),i*140);
+setTimeout(play,1600);setInterval(launch,900)};
+function city(){x.globalAlpha=1;const w=W/9;for(let i=0;i<9;i++){const h=H*(.07+(i*37%11)/100);x.fillStyle='#07041a';x.fillRect(i*w,H-h,w+1,h);x.fillStyle='#ffd36b';for(let y=H-h+10;y<H-8;y+=18)for(let a=7;a<w-6;a+=14)if(Math.sin(i*9+y+a+(Date.now()/2000|0))>0)x.fillRect(i*w+a,y,5,7)}}
+function draw(){
+x.globalAlpha=1;x.fillStyle='#120c33';x.fillRect(0,0,W,H);
+x.fillStyle='#fff';for(const[a,b,s]of stars)x.fillRect(a*W,b*H,s,s);
+city();
+rockets=rockets.filter(r=>{r.y-=9;x.fillStyle='#fff1b8';x.fillRect(r.x,r.y,3,16);if(r.y>r.ty)return true;boom(r.x,r.y);if(r.msg)words(r.msg);return false});
+sparks=sparks.filter(p=>p.a>0);
+for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.05;p.a-=.013;x.globalAlpha=Math.max(p.a,0);
+if(p.e){x.font='28px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.fillText(p.e,p.x,p.y)}else{x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}}
+parts=parts.filter(p=>p.age<320);
+for(const p of parts){p.age++;if(p.age<230){p.x+=(p.tx-p.x)*.08;p.y+=(p.ty-p.y)*.08}else{if(p.vx===undefined){const a=Math.random()*7,v=Math.random()*3+1;p.vx=(p.tx-W/2)*.025+Math.cos(a)*v;p.vy=Math.sin(a)*v}p.x+=p.vx;p.y+=p.vy;p.vy+=.05}
+x.globalAlpha=p.age<230?1:(320-p.age)/90;x.fillStyle=p.col;x.fillRect(p.x,p.y,3,3)}
+requestAnimationFrame(draw)}
+draw();
+function tick(){const t=Math.floor((new Date(2027,0,1)-new Date())/1000);
+$('time').innerHTML=t>0?[[Math.floor(t/86400),'days'],[Math.floor(t/3600)%24,'hours'],[Math.floor(t/60)%60,'min'],[t%60,'sec']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join(''):'Happy New Year!'}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>

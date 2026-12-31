@@ -43,11 +43,11 @@ const SECRET="This year, I choose you again";
 // Your recording: upload it to GitHub next to index.html with this exact name
 const VOICE="voice.m4a";
 const MESSAGES=[
-"You are my favorite person in this world",
-"Your smile makes my day",
-"I am lucky to have you",
-"Home feels like you",
-"You and me in 2027",
+"You are my favorite person in this world 🌎",
+"Your smile 😊 makes my day",
+"I am lucky to have you 👫",
+"Home feels like you 🩷🩷",
+"You and me in 2027 🫶",
 "Happy New Year, my love",
 ];
 const $=id=>document.getElementById(id),c=$('c'),x=c.getContext('2d');
@@ -87,12 +87,27 @@ let msgs=MESSAGES,timer;
 function say(){const m=msgs[turn++%msgs.length];parts=[];rockets.push({x:W/2,y:H,ty:$('time').getBoundingClientRect().bottom+80,msg:m})}
 function play(){clearInterval(timer);turn=0;say();timer=setInterval(()=>{if(!document.hidden)say()},7000)}
 tick();
+function snap(done){
+const d=document.createElement('div'),h=document.createElement('span');
+d.style.cssText='position:fixed;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;background:#05030f;transition:opacity 1s,background .1s';
+h.textContent='\u{1FAF0}';h.style.cssText='font-size:9rem;filter:drop-shadow(0 0 30px #ffc94d);transition:transform 1.4s';
+d.append(h);document.body.append(d);for(let i=0;i<40;i++){const g=document.createElement('b'),an=i/40*Math.PI*2,r=90+Math.random()*90;g.style.cssText='position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#ffd36b;box-shadow:0 0 12px 3px #ffb627';d.append(g);g.animate([{transform:`translate(${Math.cos(an)*r*2}px,${Math.sin(an)*r*2}px)`,opacity:0},{transform:`translate(${Math.cos(an)*30}px,${Math.sin(an)*30}px)`,opacity:1}],{duration:1600,easing:'ease-in',fill:'forwards'})}
+setTimeout(()=>h.style.transform='scale(1.4) rotate(-12deg)',50);
+setTimeout(()=>{sound();h.remove();d.style.background='#fff';parts=[];sparks=[]},1600);
+setTimeout(()=>{d.style.opacity=0;done()},1900);
+setTimeout(()=>d.remove(),3000)}
 $('gift').onclick=()=>{unlock();$('gift').hidden=true;
 const voice=new Audio(VOICE),speak=()=>{voice.muted=false;voice.currentTime=0;voice.play().catch(()=>{})};
 let past=false;
-const midnight=()=>{if(past||Date.now()<new Date(2027,0,1))return false;past=true;msgs=[SECRET,...MESSAGES];turn=0;return true};
+const midnight=()=>{if(past||Date.now()<new Date(2027,0,1))return false;past=true;msgs=['Happy New Year!',SECRET,...MESSAGES];turn=0;return true};
 if(midnight())speak();else{voice.muted=true;voice.play().then(()=>{if(voice.muted)voice.pause()}).catch(()=>{})}
-setInterval(()=>{if(midnight()){speak();for(let i=0;i<30;i++)setTimeout(()=>boom(W*(.1+Math.random()*.8),H*(.15+Math.random()*.55)),i*200);play()}},1000);
+setInterval(()=>{if(midnight()){clearInterval(timer);snap(()=>{speak();setInterval(()=>{if(document.hidden)return;const near=Math.random(),w=22+near*48,h=document.createElement('span');
+h.style.cssText=`position:fixed;left:${Math.random()*90}vw;top:100vh;width:${w}px;pointer-events:none;z-index:1;opacity:${.6+near*.4};filter:blur(${(1-near)*1.2}px) drop-shadow(0 0 ${w/3}px rgba(255,140,40,.7))`;
+h.innerHTML=`<svg viewBox="0 0 60 84" width="100%" style="overflow:visible"><defs><radialGradient id="lg" cx="50%" cy="88%" r="90%"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffc45a"/><stop offset=".7" stop-color="#e8661f"/><stop offset="1" stop-color="#8c2a14"/></radialGradient></defs><path d="M10 10Q30 -2 50 10Q62 36 46 72Q30 77 14 72Q-2 36 10 10Z" fill="url(#lg)"/><path d="M20 5Q8 36 22 74M30 4V75M40 5Q52 36 38 74" fill="none" stroke="#7a2410" stroke-opacity=".3" stroke-width=".8"/><path d="M6 26Q30 33 54 26M8 52Q30 60 52 52" fill="none" stroke="#fff2c0" stroke-opacity=".2"/><ellipse cx="30" cy="73" rx="16" ry="3.5" fill="#ffdc7a" stroke="#5a2a12" stroke-width="1.5"/><path class="f" d="M30 63Q37 73 30 78Q23 73 30 63Z" fill="#fffdf0"/></svg>`;
+document.body.append(h);
+h.querySelector('.f').animate([{opacity:1},{opacity:.6},{opacity:.95},{opacity:.75}],{duration:300+Math.random()*200,iterations:Infinity});
+const d=Math.random()*70-35;
+h.animate([{transform:'translate(0,0) rotate(-3deg)'},{transform:`translate(${d}px,-60vh) rotate(3deg)`},{transform:`translate(${d*.3}px,calc(-100vh - 140px)) rotate(-2deg)`}],{duration:16000-near*6000,easing:'linear'}).onfinish=()=>h.remove()},700);for(let i=0;i<30;i++)setTimeout(()=>boom(W*(.1+Math.random()*.8),H*(.15+Math.random()*.55)),i*200);play()})}},1000);
 for(let i=0;i<10;i++)setTimeout(()=>boom(W*(.1+Math.random()*.8),H*(.15+Math.random()*.55)),i*140);
 setTimeout(play,1600);setInterval(launch,900)};
 function city(){x.globalAlpha=1;const w=W/9;for(let i=0;i<9;i++){const h=H*(.07+(i*37%11)/100);x.fillStyle='#07041a';x.fillRect(i*w,H-h,w+1,h);x.fillStyle='#ffd36b';for(let y=H-h+10;y<H-8;y+=18)for(let a=7;a<w-6;a+=14)if(Math.sin(i*9+y+a+(Date.now()/2000|0))>0)x.fillRect(i*w+a,y,5,7)}}
